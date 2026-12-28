@@ -69,6 +69,16 @@ func ReadAnimFrame(line string) (*AnimFrame, error) {
 	af.Yoffset = int32(Atoi(ary[3]))
 	af.Time = Atoi(ary[4])
 
+	// Some old screenpacks put the transparency in the flip field: "0,0, 0,0, 5, A"
+	if len(ary) >= 6 && (len(ary) == 6 || ary[6] == "") {
+		if i := strings.IndexAny(ary[5], "ASas"); i >= 0 && strings.Trim(ary[5][:i], "HVhv") == "" {
+			if len(ary) == 6 {
+				ary = append(ary, "")
+			}
+			ary[5], ary[6] = ary[5][:i], ary[5][i:]
+		}
+	}
+
 	// Read H and V flags
 	if len(ary) >= 6 && ary[5] != "" {
 		for _, ch := range ary[5] {
