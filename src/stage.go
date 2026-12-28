@@ -1416,8 +1416,8 @@ func loadStage(def string, maindef bool) (*Stage, error) {
 		var r, g, b int32
 		sec.readI32ForStage("color", &r, &g, &b)
 		r, g, b = Clamp(r, 0, 255), Clamp(g, 0, 255), Clamp(b, 0, 255)
-		// Disable color parameter specifically in Mugen 1.1 stages
-		if s.ikemenver[0] == 0 && s.ikemenver[1] == 0 && s.mugenver[0] == 1 && s.mugenver[1] == 1 {
+		// Mugen 1.1 ignores the color, and most of its stages don't say which version they're for
+		if s.ikemenver[0] == 0 && s.ikemenver[1] == 0 && !(s.mugenver[0] == 1 && s.mugenver[1] == 0) {
 			r, g, b = 0, 0, 0
 		}
 		s.sdw.color = uint32(r<<16 | g<<8 | b)
