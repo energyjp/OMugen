@@ -1496,6 +1496,8 @@ func loadStage(def string, maindef bool) (*Stage, error) {
 	}
 
 	bgcdef := *newBgCtrl()
+	// Mugen applies a BGCtrl above the first BGCtrlDef to every element
+	bgcdef.bg = append(bgcdef.bg, s.bg...)
 	lnidx := 0
 	for lnidx < len(lines) {
 		is, name, _ := ReadIniSection(lines, &lnidx)
