@@ -398,7 +398,8 @@ func (c *Camera) action(x, y, scale float32, pause bool) (newX, newY, newScale f
 				} else {
 					for i := 0; i < 3; i++ {
 						ywithoutbound = ywithoutbound*.85 + targetY*.15
-						if Abs(targetY-ywithoutbound)*sys.heightScale < 1 {
+						// One pixel at 1280x720. With the real resolution, 720p against 1080p could desync online
+						if Abs(targetY-ywithoutbound)*3 < 1 {
 							ywithoutbound = targetY
 						}
 						if Abs(newY-ywithoutbound) < float32(sys.gameWidth)/320*5.5 {

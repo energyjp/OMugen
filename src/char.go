@@ -6138,7 +6138,11 @@ func (c *Char) screenHeight() float32 {
 	// We need both match and screenpack aspects because of victory and game over screens
 	aspect := sys.getFightAspect()
 	if !sys.middleOfMatch() {
-		aspect = sys.getCurrentAspect()
+		// Same as getCurrentAspect, but resolutions like 852x480 count as 16:9
+		motif := sys.logicMotifAspect()
+		if !sys.postMatchFlg || sys.stage == nil || aspect <= motif {
+			aspect = motif
+		}
 	}
 
 	// Compute height from width

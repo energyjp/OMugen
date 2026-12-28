@@ -628,6 +628,14 @@ func (s *System) getMotifAspect() float32 {
 	return CalculateAspect(s.scrrect[2], s.scrrect[3])
 }
 
+// The resolution's shape for match logic. 852x480 and 854x480 aren't quite 16:9, but count as 16:9 here
+func (s *System) logicMotifAspect() float32 {
+	if Abs(s.scrrect[2]*9-s.scrrect[3]*16) < 16 {
+		return CalculateAspect[int32](16, 9)
+	}
+	return s.getMotifAspect()
+}
+
 func (s *System) getCurrentAspect() float32 {
 	if (s.postMatchFlg && s.skipMotifScaling()) ||
 		(s.middleOfMatch() && !s.shouldComposeFullResolution()) {
@@ -690,7 +698,7 @@ func (s *System) applyFightAspect() {
 		} else {
 			// Fallback
 			//aspectGame = CalculateAspect(s.cfg.Video.GameWidth, s.cfg.Video.GameHeight)
-			aspectGame = s.getMotifAspect()
+			aspectGame = s.logicMotifAspect()
 		}
 	} else {
 		aspectGame = s.getFightAspect()
