@@ -1019,6 +1019,24 @@ func newStage(def string) *Stage {
 	return s
 }
 
+// The lines of [Music] and its language versions, like [en.Music]
+func musicSectionText(lines []string) string {
+	var b strings.Builder
+	inMusic := false
+	for _, line := range lines {
+		if trimmed := strings.TrimSpace(line); strings.HasPrefix(trimmed, "[") {
+			name, _, _ := strings.Cut(trimmed[1:], "]")
+			name = strings.ToLower(strings.TrimSpace(name))
+			inMusic = name == "music" || strings.HasSuffix(name, ".music")
+		}
+		if inMusic {
+			b.WriteString(line)
+			b.WriteByte('\n')
+		}
+	}
+	return b.String()
+}
+
 func loadStage(def string, maindef bool) (*Stage, error) {
 	s := newStage(def)
 	str, err := LoadText(def)
@@ -1288,20 +1306,20 @@ func loadStage(def string, maindef bool) (*Stage, error) {
 
 	// Music group
 	if sec, secName := getSection("music"); sec != nil {
-		iniFile, err := LoadINIText(str, ini.LoadOptions{
+		sec.ReadF32("bgmratio", &s.bgmratio)
+		sec.ReadI32("bgmtrigger", &s.bgmtrigger)
+		// The INI library chokes on lines Mugen accepts in other sections, so it only gets the music ones
+		iniFile, err := LoadINIText(musicSectionText(lines), ini.LoadOptions{
 			Insensitive:             true,
 			SkipUnrecognizableLines: true,
 		})
 
 		if err != nil {
-			fmt.Printf("Failed to load INI file: %v\n", err)
-			return nil, err
+			sys.appendToConsole(s.warn() + fmt.Sprintf("Failed to read [%s]: %v", secName, err))
+		} else {
+			s.music = parseMusicSection(iniFile.Section(secName))
+			s.music.DebugDump(fmt.Sprintf("Stage %s [%s]", def, secName))
 		}
-
-		sec.ReadF32("bgmratio", &s.bgmratio)
-		sec.ReadI32("bgmtrigger", &s.bgmtrigger)
-		s.music = parseMusicSection(iniFile.Section(secName))
-		s.music.DebugDump(fmt.Sprintf("Stage %s [%s]", def, secName))
 	}
 
 	// BGDef group
